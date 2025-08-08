@@ -1,0 +1,27 @@
+#include <Wire.h>
+#include <Adafruit_MPU6050.h>
+#include <Adafruit_Sensor.h>
+#include <Servo.h>
+
+Adafruit_MPU6050 mpu;
+Servo s;
+
+void setup() {
+  s.attach(5);
+  Wire.begin();
+  mpu.begin();
+  mpu.setAccelerometerRange(MPU6050_RANGE_8_G);
+  mpu.setGyroRange(MPU6050_RANGE_500_DEG);
+  mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+}
+
+void loop() {
+  sensors_event_t a, g, temp;
+  mpu.getEvent(&a, &g, &temp);
+  if (abs(a.acceleration.x) > 5 || abs(a.acceleration.y) > 5) {
+    s.write(90);
+  } else {
+    s.write(0);
+  }
+  delay(100);
+}
